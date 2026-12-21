@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SR5 Neo-Tokyo // Battle Tracker & Campaign Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <div>
+        <div class="eyebrow">SHADOWRUN 5E // NEO-TOKYO</div>
+        <h1 class="app-title" id="campaignTitle">Dead Drop in Shinjuku</h1>
+      </div>
+      <div class="sync-cluster">
+        <span id="syncBadge" class="sync-badge online">LIVE SYNC</span>
+        <button id="exportBtn" class="ghost-btn" title="Export backup JSON">Backup</button>
+        <label class="ghost-btn file-label" title="Import backup JSON">
+          Restore
+          <input type="file" id="importInput" accept="application/json" hidden />
+        </label>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="runners">Runners (4)</button>
+      <button class="tab-btn" data-tab="combat">Initiative</button>
+      <button class="tab-btn" data-tab="dossier">Run 01 & Rules</button>
+      <button class="tab-btn" data-tab="gm">GM Console</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: RUNNERS -->
+    <section id="tab-runners" class="tab-panel active">
+      <div class="filter-bar">
+        <div class="filter-group" id="pilotFilterGroup">
+          <button class="chip active" data-filter="all">All 4</button>
+          <button class="chip" data-filter="Player 1">Player 1</button>
+          <button class="chip" data-filter="Player 2">Player 2</button>
+          <button class="chip" data-filter="maestro">Maestro</button>
+          <button class="chip" data-filter="riff">Riff</button>
+          <button class="chip" data-filter="four">"4"</button>
+          <button class="chip" data-filter="syntax">Syntax</button>
+        </div>
+      </div>
+
+      <div id="runnersGrid" class="runners-grid"></div>
+    </section>
+
+    <!-- TAB 2: COMBAT & INITIATIVE -->
+    <section id="tab-combat" class="tab-panel">
+      <div class="card">
+        <div class="combat-header">
+          <div>
+            <div class="eyebrow">3-SECOND COMBAT TURN ENGINE</div>
+            <h2>Turn <span id="roundNum">1</span> &bull; Pass <span id="passNum">1</span></h2>
+          </div>
+          <div class="combat-actions">
+            <button id="nextPassBtn" class="primary-btn">Next Pass (-10 All)</button>
+            <button id="newTurnBtn" class="ghost-btn">New Turn (Clear Scores)</button>
+          </div>
+        </div>
+        <p class="hint">Roll physical d6s at the desk and enter each runner's total Initiative Score below. Interrupt buttons (-5 / -10) deduct live.</p>
+
+        <div id="combatList" class="combat-list"></div>
+
+        <form id="addNpcForm" class="npc-form">
+          <input type="text" id="npcName" placeholder="Add Opposition (e.g., Shinjuku Guard, Patrol IC)" required />
+          <input type="number" id="npcScore" placeholder="Init" required />
+          <button type="submit" class="ghost-btn">+ Add NPC</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: DOSSIER, LOG & BEGINNER RULES -->
+    <section id="tab-dossier" class="tab-panel">
+      <div class="card">
+        <div class="eyebrow">STAGED MISSION BRIEFING</div>
+        <h2>Run 01: "Dead Drop in Shinjuku"</h2>
+        <p class="body-copy">
+          <strong>Meet Location:</strong> <em>The Velvet Static</em>, an underground vinyl listening bar beneath Kabukicho.<br />
+          <strong>Objective:</strong> Quietly extract a cold-storage data module from an abandoned telecom relay sub-basement in Shinjuku for a minor shell-corp courier. Clean exfil, zero loud gunfire.
+        </p>
+        <div class="settings-row">
+          <label class="toggle-pill">
+            <span>Ares Predator V Base DV:</span>
+            <select id="predatorDvSelect">
+              <option value="10">10P (Printed Cheat Sheet Stat)</option>
+              <option value="8">8P (Canonical SR5 Core p. 426)</option>
+            </select>
+          </label>
+          <button id="resetCampaignBtn" class="danger-btn">Reset All Trackers to Fresh Session 0</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">QUICK SR5 TABLE CHEAT REFERENCE</div>
+        <div class="rules-grid">
+          <div class="rule-box">
+            <h3>Physical Dice &amp; Glitches</h3>
+            <p>Every <strong>5 or 6</strong> is a Hit (capped by your active <strong>Limit</strong> unless you spend Edge). If <strong>half or more</strong> dice show <strong>1</strong>, it's a Glitch (0 Hits + half 1s = Critical Glitch).</p>
+          </div>
+          <div class="rule-box">
+            <h3>Turn Economy</h3>
+            <p>Each pass: <strong>1 Complex</strong> OR <strong>2 Simple Actions</strong>, plus <strong>1 Free Action</strong> (Maestro &amp; Riff get <strong>2 Free Actions</strong> via <em>Perfect Time</em>). Off-turn Interrupts cost <strong>-5</strong> or <strong>-10 Init</strong>.</p>
+          </div>
+          <div class="rule-box">
+            <h3>Dodge &rarr; Soak</h3>
+            <p>1) Defender rolls <strong>REA + INT</strong> (+WIL on Full Def). Tie = miss! 2) If hit, DV = Base + Net Hits. Roll <strong>BOD + Armor + AP</strong>; each hit cancels 1 damage.</p>
+          </div>
+          <div class="rule-box">
+            <h3>Edge (Hero Luck)</h3>
+            <p><strong>Push the Limit:</strong> +Edge dice, ignore Limit, 6s explode. <strong>Second Chance:</strong> Reroll all non-hits. <strong>Close Call:</strong> Cancel Glitch / downgrade Crit Glitch.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">SHARED SESSION LOG &amp; LOOT NOTES</div>
+        <form id="logForm" class="npc-form">
+          <input type="text" id="logAuthor" placeholder="Runner / GM" value="CREW" style="max-width: 120px;" />
+          <input type="text" id="logText" placeholder="Log paydata, contacts, clues, or karma/nuyen..." required />
+          <button type="submit" class="primary-btn">Add Note</button>
+        </form>
+        <div id="logFeed" class="log-feed"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OPTIONAL AI GM CONSOLE -->
+    <section id="tab-gm" class="tab-panel">
+      <div class="card">
+        <div class="eyebrow">NEO-TOKYO GAMEMASTER LINK</div>
+        <h2>AI GM Console <span id="gmStatusTag" class="pill">Checking...</span></h2>
+        <p class="hint">Pre-wired with your live tracker stats and strict physical-d6 rules (never auto-rolls PC dice). Requires <code>GEMINI_API_KEY</code> in Heroku Config Vars or local <code>.env</code>.</p>
+        <div id="gmFeed" class="gm-feed"></div>
+        <form id="gmForm" class="gm-form">
+          <textarea id="gmInput" rows="2" placeholder="Report your physical dice Hits & 1s, or declare your runner's action..."></textarea>
+          <button type="submit" id="gmSendBtn" class="primary-btn">Send to GM</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY PHYSICAL DICE CALLOUT DRAWER -->
+  <aside id="diceDrawer" class="dice-drawer hidden">
+    <div class="dice-drawer-inner">
+      <div>
+        <div class="dice-eyebrow" id="diceActionType">COMPLEX ACTION</div>
+        <div class="dice-title" id="diceActionName">Hack on the Fly</div>
+        <div class="dice-sub" id="diceActionNotes">Notes</div>
+      </div>
+      <div class="dice-numbers">
+        <div class="dice-stat">
+          <span class="num" id="dicePoolVal">18d6</span>
+          <span class="lbl">ROLL AT DESK</span>
+        </div>
+        <div class="dice-stat">
+          <span class="num" id="diceLimitVal">6</span>
+          <span class="lbl">LIMIT</span>
+        </div>
+        <div class="dice-stat">
+          <span class="num" id="diceGlitchVal">9+</span>
+          <span class="lbl">1s = GLITCH</span>
+        </div>
+        <button id="closeDiceDrawer" class="ghost-btn">✕</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>
