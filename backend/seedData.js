@@ -6,7 +6,7 @@ function createInitialState() {
       campaignName: 'Shadowrun 5E: Neo-Tokyo Shadows',
       activeRun: 'Run 01: "Dead Drop in Shinjuku"',
       location: 'Shinjuku / Tokyo Bay (Kabukicho — The Velvet Static)',
-      predatorBaseDamage: 10, // Toggleable between campaign 10P and canonical SR5 8P
+      predatorBaseDamage: 10,
       streetCred: 0,
       notoriety: 0,
       publicAwareness: 0,
@@ -16,7 +16,7 @@ function createInitialState() {
       round: 1,
       pass: 1,
       activeId: null,
-      diagnosticsTarget: '', // e.g. 'maestro' or 'four' when Fret's Machine Sprite runs Diagnostics
+      diagnosticsTarget: '',
       diagnosticsHits: 0,
       combatants: [
         { id: 'four', name: 'RealOrk4Life ("4")', side: 'pc', formula: '10 + 3D6', score: 0, acted: false, notes: 'Wired Reflexes 2' },
@@ -33,7 +33,7 @@ function createInitialState() {
         archetype: 'Gnome Rigger — Drone Orchestra Conductor',
         pilot: 'Player 1',
         accent: '#f59e0b',
-        mode: 'Hot-Sim VR', // 'Hot-Sim VR' | 'Cold-Sim VR' | 'AR / Meatspace'
+        mode: 'Hot-Sim VR',
         toolboxActive: false,
         jumpedInDroneId: 'melody',
         physMax: 8,
@@ -182,7 +182,7 @@ function createInitialState() {
         archetype: 'Elf Hybrid Decker — Console Cowboy & Backup Face',
         pilot: 'Player 2',
         accent: '#06b6d4',
-        mode: 'Hot-Sim VR', // 'Hot-Sim VR' | 'AR / Meatspace'
+        mode: 'Hot-Sim VR',
         physMax: 10,
         physDmg: 0,
         overflowMax: 3,
@@ -199,7 +199,7 @@ function createInitialState() {
         overwatchScore: 0,
         activeMarks: 'None yet',
         deckPreset: 'stealth',
-        deckConfig: { attack: 3, sleaze: 6, dp: 5, fw: 5 }, // Array: 6, 5, 5, 3
+        deckConfig: { attack: 3, sleaze: 6, dp: 5, fw: 5 },
         quickStats: 'BOD 3 | AGI 4 | REA 3 | STR 2 | WIL 4 | LOG 7 | INT 5 | CHA 5 | ESS 5.50',
         defenses: [
           { label: 'Matrix Defense', pool: 10, limit: '—', action: 'Automatic (+4 WIL Full Matrix Def)', notes: 'Dynamic: Deck Firewall + INT 5 (10 at FW 5, 11 at FW 6)' },
@@ -225,7 +225,7 @@ function createInitialState() {
         id: 'welcome-1',
         ts: new Date().toISOString(),
         author: 'SYSTEM',
-        text: 'Session Zero & Run 01 ("Dead Drop in Shinjuku") initialized. Assign pilots on each runner card, verify physical d6 pools, and meet your courier at The Velvet Static in Kabukicho.'
+        text: 'Session Zero & Run 01 ("Dead Drop in Shinjuku") initialized. Two-way Google Drive / Sheets sync ready.'
       }
     ],
     gmChat: []

@@ -17,7 +17,6 @@ app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// Connected SSE clients for instant multi-phone sync
 const sseClients = new Set();
 
 function broadcastState(state, sourceClientId = null) {
@@ -31,7 +30,7 @@ function broadcastState(state, sourceClientId = null) {
   }
 }
 
-// Keep Heroku router alive (55s idle timeout protection via 25s heartbeat)
+// Keep Heroku router alive (25s SSE heartbeat)
 setInterval(() => {
   for (const res of sseClients) {
     try {
@@ -41,6 +40,21 @@ setInterval(() => {
     }
   }
 }, 25000);
+
+// Auto-poll Google Sheets/Drive every 15s ONLY while at least 1 phone/browser is connected
+setInterval(async () => {
+  if (sseClients.size === 0) return;
+  if (store.mode !== 'google-sheets' && store.mode !== 'google-drive') return;
+  try {
+    const res = await store.refreshFromDrive();
+    if (res.refreshed && res.changed) {
+      console.log('[Auto-Sync] Detected external Google Drive/Sheets edit -> broadcasting to phones.');
+      broadcastState(res.state, 'google-drive');
+    }
+  } catch (err) {
+    console.warn('[Auto-Sync] Poll skipped:', err.message);
+  }
+}, 15000);
 
 function requirePin(req, res, next) {
   if (!CAMPAIGN_PIN) return next();
@@ -87,6 +101,20 @@ app.get('/api/state', (_req, res) => {
   });
 });
 
+app.post('/api/sync-from-drive', requirePin, async (_req, res) => {
+  try {
+    const result = await store.refreshFromDrive();
+    if (!result.refreshed) {
+      return res.status(400).json({ error: result.reason });
+    }
+    broadcastState(result.state, 'google-drive');
+    return res.json({ ok: true, changed: result.changed, state: result.state });
+  } catch (err) {
+    console.error('[POST /api/sync-from-drive]', err);
+    return res.status(500).json({ error: 'Drive sync failed: ' + err.message });
+  }
+});
+
 app.put('/api/state', requirePin, async (req, res) => {
   try {
     const incoming = req.body && req.body.state;
@@ -113,7 +141,7 @@ app.post('/api/reset', requirePin, async (req, res) => {
   }
 });
 
-// Optional AI Gamemaster endpoint (enabled automatically if GEMINI_API_KEY is configured)
+// Restored optional AI Gamemaster endpoint
 app.post('/api/gm', requirePin, async (req, res) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -186,13 +214,12 @@ app.post('/api/gm', requirePin, async (req, res) => {
   }
 });
 
-// SPA fallback
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
 
 store.init().then(() => {
   app.listen(PORT, () => {
-    console.log(`Shadowrun 5E Neo-Tokyo Hub listening on http://localhost:${PORT}`);
+    console.log(`Shadowrun 5E Neo-Tokyo Hub listening on http://localhost:${PORT} (store: ${store.mode})`);
   });
 });

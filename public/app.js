@@ -5,6 +5,7 @@
   const LOCAL_BACKUP_KEY = 'sr5_neotokyo_state_v1';
 
   let state = null;
+  let storageMode = 'json-file';
   let activeFilter = localStorage.getItem('sr5_pilot_filter') || 'all';
   let secretUnlocked = false;
   let saveTimer = null;
@@ -47,9 +48,19 @@
 
   function setSyncStatus(online) {
     const badge = $('#syncBadge');
+    const pullBtn = $('#pullDriveBtn');
+    const isDrive = storageMode === 'google-sheets' || storageMode === 'google-drive';
+    if (pullBtn) {
+      pullBtn.classList.toggle('hidden', !isDrive);
+    }
     if (!badge) return;
-    badge.textContent = online ? 'LIVE SYNC' : 'LOCAL BACKUP';
-    badge.className = 'sync-badge ' + (online ? 'online' : 'offline');
+    if (!online) {
+      badge.textContent = 'LOCAL BACKUP';
+      badge.className = 'sync-badge offline';
+      return;
+    }
+    badge.textContent = isDrive ? 'DRIVE SYNC' : 'LIVE SYNC';
+    badge.className = 'sync-badge online';
   }
 
   function showDiceCallout({ runner, name, pool, limit, type, notes, ignoreWounds = false }) {
@@ -414,7 +425,7 @@
 
     $('#gmFeed').innerHTML = (state.gmChat || []).length
       ? state.gmChat.map((m) => `<div class="gm-msg ${m.role}"><strong>${m.role === 'gm' ? 'GM' : 'CREW'}:</strong> ${escapeHtml(m.text)}</div>`).join('')
-      : '<div class="log-item">No AI GM messages yet. Use this console if GEMINI_API_KEY is configured, or keep running GM chat right in Gemini while using the Runners &amp; Initiative tabs on your phones!</div>';
+      : '<div class="log-item">No AI GM messages yet. Use this console if GEMINI_API_KEY is configured, or keep running GM chat right in Gemini while two-way Google Sheets sync keeps your phones live!</div>';
   }
 
   function renderAll() {
@@ -423,7 +434,6 @@
     renderDossierAndGm();
   }
 
-  // Delegated UI events
   document.addEventListener('click', (e) => {
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
@@ -670,6 +680,27 @@
     }
   });
 
+  $('#pullDriveBtn').addEventListener('click', async () => {
+    const btn = $('#pullDriveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Syncing...';
+    try {
+      const res = await fetch('/api/sync-from-drive', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Drive sync failed.');
+      } else if (data.state) {
+        state = data.state;
+        renderAll();
+      }
+    } catch (_) {
+      alert('Network error pulling from Google Drive.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Pull Drive';
+    }
+  });
+
   $('#nextPassBtn').addEventListener('click', () => {
     state.combat.combatants.forEach((c) => {
       c.score = Math.max(0, (c.score || 0) - 10);
@@ -805,6 +836,7 @@
       const data = await stateRes.json();
       const health = await healthRes.json();
       state = data.state;
+      storageMode = health.storageMode || 'json-file';
       $('#gmStatusTag').textContent = health.aiGmEnabled ? 'Gemini Connected' : 'Optional (Set GEMINI_API_KEY)';
       setSyncStatus(true);
     } catch (_) {
@@ -815,7 +847,6 @@
 
     if (state) renderAll();
 
-    // Real-time multi-phone SSE subscription
     const es = new EventSource('/api/events');
     es.onmessage = (evt) => {
       try {
